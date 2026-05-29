@@ -1,0 +1,62 @@
+/* Cartoes de estatistica */
+.cartao-estatistica {
+  background: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+  padding: 25px;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  height: 100%;
+}
+
+.titulo-estatistica {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: #777;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+.valor-estatistica {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--cor-principal);
+  margin: 0;
+}
+
+/* Tabela base */
+.tabela-limpa {
+  width: 100%;
+  table-layout: fixed;
+  background: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+}
+
+.tabela-limpa th,
+.tabela-limpa td {
+  text-align: center !important;
+  padding: 12px !important;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Tabelas Bootstrap no admin sem scroll lateral */
+.tabela-admin {
+  table-layout: fixed;
+  width: 100%;
+}
+.tabela-admin th,
+.tabela-admin td {
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.tabela-limpa th {
+  background: #f8f9fa;
+  border-bottom: 2px solid var(--borda);
+  font-weight: bold;
+}

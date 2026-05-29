@@ -1,0 +1,62 @@
+<div class="p-3 bg-light border-start border-primary border-4 mb-4">
+  <div class="fw-bold small text-uppercase mb-1">Disponibilidade</div>
+  <div *ngIf="loading" class="small text-muted">A procurar preços noutras superfícies comerciais...</div>
+  <div *ngIf="!loading && ofertas.length === 1" class="small text-muted">
+    Este artigo encontra-se disponível em <strong>apenas uma superfície comercial</strong>
+  </div>
+  <p *ngIf="!loading && ofertas.length > 1" class="small text-muted mb-0">
+    Este artigo encontra-se disponível em <strong>{{ ofertas.length }} superfícies comerciais</strong>.
+  </p>
+</div>
+
+<div class="mt-4">
+  <h5 class="fw-bold mb-3 border-bottom pb-2">Comparação de Preços</h5>
+
+  <div *ngIf="loading" class="border bg-white p-4 text-center small text-muted">
+    A carregar comparação de preços...
+  </div>
+
+  <div *ngIf="!loading" class="table-responsive border">
+    <table class="table table-hover align-middle mb-0 bg-white">
+      <thead class="table-light">
+        <tr class="extra-small text-uppercase text-muted">
+          <th class="ps-4">Supermercado</th>
+          <th>Localização</th>
+          <th class="text-end">Preço</th>
+          <th class="text-end pe-4">Ação</th>
+        </tr>
+      </thead>
+      <tbody class="small">
+        <tr *ngFor="let o of ofertas">
+          <td class="ps-4">
+            <div class="fw-bold">{{ o.supermercadoNome }}</div>
+            <span *ngIf="o.isMaisBarato && ofertas.length > 1" class="badge bg-success-subtle text-success border border-success-subtle">
+              Melhor preço
+            </span>
+          </td>
+          <td class="text-muted">
+            <i class="bi bi-geo-alt-fill me-1 small"></i>
+            {{ o.supermercadoLocalizacao }}
+          </td>
+          <td class="text-end fw-bold">
+            <span class="h6 mb-0 fw-bold">{{ o.preco | currency:'EUR' }}</span>
+          </td>
+          <td class="text-end pe-4">
+            <button
+              class="btn btn-outline-primary btn-sm px-4 fw-bold"
+              type="button"
+              (click)="adicionarAoCarrinho(o)"
+              [disabled]="o.stockDisponivel <= 0"
+            >
+              ADICIONAR
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="extra-small text-muted mt-3 italic">
+    * Os preços apresentados já incluem IVA à taxa legal em vigor.
+  </p>
+</div>

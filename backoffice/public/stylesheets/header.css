@@ -1,0 +1,54 @@
+/* Header principal */
+.cabecalho-principal {
+  background: #fff;
+  border-bottom: 2px solid #000;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.logotipo {
+  font-weight: bold;
+  font-size: 1.3rem;
+  text-decoration: none;
+  color: #000;
+}
+
+.circulo-logo {
+  width: 35px;
+  height: 35px;
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 4px;
+}
+
+/* Menu links */
+.navegacao-links .link-menu {
+  text-decoration: none;
+  color: #000;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.navegacao-links .link-menu:hover {
+  color: #000;
+  text-decoration: underline;
+}
+
+@media (max-width: 991px) {
+  .navegacao-links {
+    display: none;
+    flex-direction: column;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: #fff;
+    padding: 15px;
+    border-bottom: 2px solid #000;
+  }
+
+  .navegacao-links.show {
+    display: flex;
+  }
+}

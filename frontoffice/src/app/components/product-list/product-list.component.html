@@ -1,0 +1,84 @@
+<div class="container-fluid py-2 overflow-x-hidden">
+
+    <!-- Barra de Filtros -->
+    <div class="bg-white border rounded shadow-sm p-4 mb-4">
+        <div class="row align-items-end g-3 m-0">
+            <div class="col-md-4">
+                <label class="form-label extra-small fw-bold text-muted text-uppercase">Pesquisar Produto</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-dark"></i></span>
+                    <input type="text" class="form-control border-start-0" placeholder="Ex: Arroz, Leite..."
+                        [(ngModel)]="searchQuery" (input)="onFilterChange()">
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label extra-small fw-bold text-muted text-uppercase">Filtrar Categoria</label>
+                <select class="form-select form-select-sm border-secondary" [(ngModel)]="selectedCategory"
+                    (change)="onFilterChange()">
+                    <option value="">Todas as Categorias</option>
+                    <option *ngFor="let cat of categories" [value]="cat._id">{{ cat.nome }}</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label extra-small fw-bold text-muted text-uppercase">Ordenar por</label>
+                <select class="form-select form-select-sm border-secondary" [(ngModel)]="sortBy"
+                    (change)="onFilterChange()">
+                    <option value="discount">Melhores Descontos</option>
+                    <option value="price_asc">Barato para Caro</option>
+                    <option value="price_desc">Caro para Barato</option>
+                </select>
+            </div>
+        </div>
+    </div>
+<!-- Grelha de Produtos -->
+<div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 m-0">
+    <div *ngFor="let product of paginatedProducts" class="col">
+        <app-product-item [product]="product" (verDetalhe)="abrirModal($event)"></app-product-item>
+    </div>
+</div>
+
+<!-- Modal do Bootstrap -->
+<div *ngIf="selectedProduct" 
+     class="modal fade show d-block" 
+     tabindex="-1" 
+     style="background: rgba(0,0,0,0.5); z-index: 1050; overflow-y: auto; overflow-x: hidden;">
+
+    <div class="modal-dialog modal-xl modal-dialog-centered my-5">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title fw-bold">Visualização Rápida</h5>
+                <button type="button" class="btn-close" (click)="fecharModal()"></button>
+            </div>
+            <div class="modal-body p-0">
+                <app-product-detail [produtoBase]="selectedProduct"></app-product-detail>
+            </div>
+            <div class="modal-footer border-top bg-light p-2 text-center d-block">
+                <button type="button" class="btn btn-outline-secondary btn-sm fw-bold px-5" (click)="fecharModal()">FECHAR JANELA</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+    <!-- Paginação -->
+    <app-pagination
+        *ngIf="!loading"
+        [currentPage]="currentPage"
+        [items]="filteredProducts"
+        [pageSize]="pageSize"
+        ariaLabel="Paginação de produtos"
+        (pageChange)="goToPage($event)"
+        (pagedItemsChange)="onPaginatedProductsChange($event)">
+    </app-pagination>
+
+    <!-- Alerta de Vazio -->
+    <div *ngIf="!loading && filteredProducts.length === 0" class="text-center p-5 bg-light rounded border mt-4">
+        <i class="bi bi-info-circle display-4 text-muted"></i>
+        <p class="mt-3 text-muted">Esta loja não tem produtos disponíveis com os filtros selecionados.</p>
+        <a *ngIf="supermarketId" routerLink="/" class="btn btn-sm btn-dark px-4 fw-bold mt-2">VER TODA A REDE</a>
+    </div>
+
+</div>

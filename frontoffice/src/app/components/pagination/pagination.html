@@ -1,0 +1,15 @@
+<nav *ngIf="resolvedTotalPages > 1" class="mt-4" [attr.aria-label]="ariaLabel">
+  <ul class="pagination pagination-sm justify-content-center mb-0">
+    <li class="page-item" [class.disabled]="currentPage === 1">
+      <button class="page-link" type="button" (click)="goToPage(currentPage - 1)">Anterior</button>
+    </li>
+
+    <li *ngFor="let page of resolvedPageNumbers" class="page-item" [class.active]="page === currentPage">
+      <button class="page-link" type="button" (click)="goToPage(page)">{{ page }}</button>
+    </li>
+
+    <li class="page-item" [class.disabled]="currentPage === resolvedTotalPages">
+      <button class="page-link" type="button" (click)="goToPage(currentPage + 1)">Seguinte</button>
+    </li>
+  </ul>
+</nav>

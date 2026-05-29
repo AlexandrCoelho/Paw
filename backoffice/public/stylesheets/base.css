@@ -1,0 +1,28 @@
+:root {
+  --cor-principal: #000;
+  --fundo: #fff;
+  --borda: #000;
+}
+
+body {
+  background-color: var(--fundo);
+  font-family: system-ui, sans-serif;
+  color: #000;
+}
+
+* {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Esconder o ícone nativo de ver password do Edge/Chrome */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+/* Modal manual sem JavaScript do Bootstrap */
+.modal.show {
+  display: block;
+  background: rgba(0, 0, 0, 0.5);
+}

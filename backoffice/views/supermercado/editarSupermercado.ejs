@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <%- include('../partials/head') %>
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+
+<body class="bg-light">
+
+    <%- include('../partials/navbar') %>
+
+        <main class="container py-5">
+            <div class="mx-auto" style="max-width: 600px;">
+                <div class="card p-4 border-0 shadow-sm">
+                    <h2 class="h4 fw-bold mb-4 text-center">
+                        <%= title %>
+                    </h2>
+
+                    <form action="<%= actionUrl %>" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Nome Comercial</label>
+                            <input type="text" name="nome" class="form-control" value="<%= supermercado.nome %>"
+                                minlength="3" maxlength="50" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Concelho</label>
+                            <select name="localizacao" id="seletor-concelho" class="form-select" required>
+                                <option value="Lousada" <%= supermercado.localizacao === 'Lousada' ? 'selected' : '' %>>Lousada</option>
+                                <option value="Porto" <%= supermercado.localizacao === 'Porto' ? 'selected' : '' %>>Porto</option>
+                                <option value="Felgueiras" <%= supermercado.localizacao === 'Felgueiras' ? 'selected' : '' %>>Felgueiras</option>
+                                <option value="Penafiel" <%= supermercado.localizacao === 'Penafiel' ? 'selected' : '' %>>Penafiel</option>
+                            </select>
+                            <small class="text-muted">O concelho define a zona onde os estafetas encontrarão as suas encomendas.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Descrição da Loja</label>
+                            <textarea name="descricao" class="form-control" rows="4" maxlength="500"><%= supermercado.descricao || '' %></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small d-block">Localização da Loja (Clique no Mapa)</label>
+                            <div id="mapa-edicao" style="height: 250px; border-radius: 4px; border: 1px solid #dee2e6;">
+                            </div>
+                            <div class="d-flex gap-2 mt-2">
+                                <% const lon=(supermercado.localizacaoGeo && supermercado.localizacaoGeo.coordinates) ?
+                                    supermercado.localizacaoGeo.coordinates[0] : -8.2814; const
+                                    lat=(supermercado.localizacaoGeo && supermercado.localizacaoGeo.coordinates) ?
+                                    supermercado.localizacaoGeo.coordinates[1] : 41.2777; %>
+                                    <div class="w-50">
+                                        <label class="small text-muted">Latitude</label>
+                                        <input type="text" id="input-lat" name="latitude"
+                                            class="form-control form-control-sm" value="<%= lat %>" readonly required>
+                                    </div>
+                                    <div class="w-50">
+                                        <label class="small text-muted">Longitude</label>
+                                        <input type="text" id="input-lon" name="longitude"
+                                            class="form-control form-control-sm" value="<%= lon %>" readonly required>
+                                    </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Horário de Funcionamento</label>
+                            <input type="text" name="horarioFuncionamento" class="form-control"
+                                value="<%= supermercado.horarioFuncionamento || '' %>" placeholder="Ex: 09:00 - 19:00">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small d-block">Métodos de Entrega</label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="metodosEntrega"
+                                    value="levantamento_loja" <%=(supermercado.custoEntregaPorMetodo?.levantamento_loja
+                                    !==undefined && supermercado.custoEntregaPorMetodo?.levantamento_loja !==null)
+                                    ? 'checked' : '' %>>
+                                <label class="form-check-label small">levantamento_loja</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="metodosEntrega"
+                                    value="entrega_domicilio" <%=(supermercado.custoEntregaPorMetodo?.entrega_domicilio
+                                    !==undefined && supermercado.custoEntregaPorMetodo?.entrega_domicilio !==null)
+                                    ? 'checked' : '' %>>
+                                <label class="form-check-label small">entrega_domicilio</label>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Custo - Levantamento (€)</label>
+                                <input type="number" step="0.01" name="custoEntregaPorMetodo[levantamento_loja]"
+                                    class="form-control"
+                                    value="<%= supermercado.custoEntregaPorMetodo?.levantamento_loja ?? 0 %>" min="0">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Custo - Domicílio (€)</label>
+                                <input type="number" step="0.01" name="custoEntregaPorMetodo[entrega_domicilio]"
+                                    class="form-control"
+                                    value="<%= supermercado.custoEntregaPorMetodo?.entrega_domicilio ?? 0 %>" min="0">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Alcance (km)</label>
+                                <input type="number" step="1" name="raioEntregaKm" class="form-control"
+                                    value="<%= supermercado.raioEntregaKm ?? 5 %>" min="1" max="10">
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary w-100 fw-bold">Guardar Alterações</button>
+                            <a href="<%= voltarUrl %>" class="btn btn-outline-secondary w-100">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script src="/javascript/mapa.js"></script>
+        <script src="/javascript/supermercado/supermercadoAcoes.js"></script>
+</body>
+
+</html>

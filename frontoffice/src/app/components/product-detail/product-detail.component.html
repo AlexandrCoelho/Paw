@@ -1,0 +1,31 @@
+    <div *ngIf="produtoBase" class="row g-0 m-0 w-100">
+        <!-- Imagem Sóbria -->
+        <div class="col-md-5 px-3 mb-4 mb-md-0">
+            <div class="card border rounded shadow-sm p-4 text-center bg-white h-100 d-flex align-items-center justify-content-center">
+                <img [src]="produtoBase.imagem" [alt]="produtoBase.nome" class="img-fluid"
+                    style="max-height: 350px; object-fit: contain;">
+            </div>
+        </div>
+
+        <!-- Info Principal -->
+        <div class="col-md-7 px-3">
+            <div class="mb-2 d-flex justify-content-between align-items-start">
+                <span class="badge bg-primary-subtle text-primary text-uppercase small">{{
+                    produtoBase.categoriaId.nome }}</span>
+              
+            </div>
+
+            <h1 class="fw-bold mb-2 h3 text-dark">{{ produtoBase.nome }}</h1>
+            <p class="text-muted mb-3 small" *ngIf="produtoBase.descricao">{{ produtoBase.descricao }}</p>
+
+            <div class="d-flex align-items-center gap-3 mb-4 p-3 bg-white border rounded shadow-sm">
+                <div>
+                    <span class="h2 fw-bold mb-0 text-dark">{{ produtoBase.preco | currency:'EUR' }}</span>
+                    <p class="text-muted extra-small mb-0">IVA {{ produtoBase.iva }}% incluído</p>
+                </div>
+              
+            </div>
+
+            <app-preco-comparacao [produtoBase]="produtoBase"></app-preco-comparacao>
+        </div>
+    </div>

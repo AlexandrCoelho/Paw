@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <%- include('../partials/head') %>
+</head>
+
+<body class="bg-light">
+    <%- include('../partials/navbar') %>
+
+    <main class="container py-4">
+        <h1 class="h4 mb-4 pb-2 border-bottom text-dark">Administração do Sistema</h1>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="list-group shadow-sm h-100">
+                    <a href="/admin/supermercados/pendentes" class="list-group-item list-group-item-action">Aprovações e Pendentes</a>
+                    <a href="/admin/exibirUtilizadores" class="list-group-item list-group-item-action">Gestão de Utilizadores</a>
+                    <a href="/admin/supermercados/ativos/" class="list-group-item list-group-item-action">Gestão Supermercados</a>
+                    <a href="/admin/produtos" class="list-group-item list-group-item-action">Moderação de Produtos</a>
+                    <a href="/admin/encomendas" class="list-group-item list-group-item-action">Monitorização de Encomendas</a>
+                    <a href="/admin/categorias" class="list-group-item list-group-item-action">Gestão de Categorias</a>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <div class="card card-body bg-white border">
+                            <small class="text-muted fw-bold text-uppercase" style="font-size: 0.65rem;">Utilizadores</small>
+                            <div class="h4 mb-0"><%= stats.totalUsers %></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card card-body bg-white border">
+                            <small class="text-muted fw-bold text-uppercase" style="font-size: 0.65rem;">Estafetas</small>
+                            <div class="h4 mb-0"><%= stats.totalEstafetas %></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card card-body bg-white border">
+                            <small class="text-muted fw-bold text-uppercase" style="font-size: 0.65rem;">Produtos</small>
+                            <div class="h4 mb-0"><%= stats.totalProdutos %></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mt-2">
+                        <div class="card card-body bg-white border">
+                            <small class="text-muted fw-bold text-uppercase" style="font-size: 0.65rem;">Encomendas Totais</small>
+                            <div class="h4 mb-0"><%= stats.totalEncomendas %></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mt-2">
+                        <div class="card card-body bg-white border">
+                            <small class="text-muted fw-bold text-uppercase" style="font-size: 0.65rem;">Pico de Entregas Disponíveis (por zona)</small>
+                            <% if (stats.mercadoComMaisEntregas) { %>
+                                <small class="text-muted"><%= stats.mercadoComMaisEntregas.localizacao %> (<%= stats.mercadoComMaisEntregas.total %>)</small>
+                            <% } else { %>
+                                <div class="h5 mb-0">Nenhum</div>
+                                <small class="text-muted">Sem encomendas para entrega</small>
+                            <% } %>
+                        </div>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <div class="card card-body bg-white border">
+                            <small class="text-muted fw-bold text-uppercase" style="font-size: 0.65rem;">Total Faturado</small>
+                            <div class="h4 mb-0"><%= stats.valorTotal.toFixed(2) %>€</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title mb-3">Evolução de Registos de Utilizadores</h5>
+                        <div class="flex-grow-1" style="position: relative; min-height: 250px;">
+                            <canvas id="graficoRegistos" data-registos="<%= JSON.stringify(registosMensais) %>"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title mb-3">Estado dos Supermercados</h5>
+                        <div class="flex-grow-1" style="position: relative; min-height: 250px;">
+                            <canvas id="graficoSupermercados"
+                                data-ativos="<%= stats.ativos %>"
+                                data-pendentes="<%= stats.pendentes %>"
+                                data-bloqueados="<%= stats.bloqueados %>">
+                            </canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title mb-3">Evolução Mensal da Faturação por Zona</h5>
+                        <div class="flex-grow-1" style="position: relative; min-height: 350px;">
+                            <canvas id="graficoFaturacaoZona" data-faturacao="<%= JSON.stringify(faturacaoZona) %>"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/javascript/admin/graficoAdmin.js"></script>
+</body>
+</html>

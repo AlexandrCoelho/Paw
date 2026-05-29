@@ -1,0 +1,9 @@
+/* Product Detail Styles - Using Global Bootstrap-like Classes */
+.product-detail-container {
+  padding-top: 1rem;
+}
+
+.product-info {
+  background-color: #fff;
+  border-radius: 0.5rem;
+}

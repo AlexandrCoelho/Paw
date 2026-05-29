@@ -1,0 +1,41 @@
+<div class="list-group list-group-flush border rounded bg-white" [style.max-height]="maxHeight" [style.overflow-y]="maxHeight ? 'auto' : null">
+  <div *ngFor="let item of items" class="list-group-item" [class.py-3]="!compact" [class.px-3]="editable">
+    <div class="d-flex align-items-center gap-3">
+      <img
+        [src]="item.imagem"
+        class="rounded bg-light border"
+        [style.width.px]="compact ? 45 : 56"
+        [style.height.px]="compact ? 45 : 56"
+        style="object-fit: contain; padding: 4px;"
+        [alt]="item.nome">
+
+      <div class="flex-grow-1 min-width-0">
+        <div class="fw-semibold text-truncate small" [title]="item.nome">{{ item.nome }}</div>
+        <div class="text-muted extra-small" *ngIf="editable">{{ item.precoUnitario | currency:'EUR' }} / unid.</div>
+        <div class="text-muted extra-small" *ngIf="!editable">
+          Qtd: {{ item.quantidade }} × {{ item.precoUnitario | currency:'EUR' }}
+        </div>
+      </div>
+
+      <div *ngIf="editable" class="input-group input-group-sm" style="width: 120px;">
+        <button class="btn btn-outline-secondary" type="button" (click)="updateQuantity(item, item.quantidade - 1)">−</button>
+        <span class="input-group-text bg-white text-center flex-grow-1 justify-content-center fw-bold">{{ item.quantidade }}</span>
+        <button
+          class="btn btn-outline-secondary"
+          type="button"
+          (click)="updateQuantity(item, item.quantidade + 1)"
+          [disabled]="item.stockDisponivel !== undefined && item.quantidade >= item.stockDisponivel">
+          +
+        </button>
+      </div>
+
+      <div class="text-end" style="min-width: 80px;">
+        <div class="fw-bold small text-dark">{{ (item.precoUnitario * item.quantidade) | currency:'EUR' }}</div>
+      </div>
+
+      <button *ngIf="editable" class="btn btn-sm text-muted p-1" type="button" (click)="remove.emit(item.id)" title="Remover">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,55 @@
+.venda-caixa-filtros .form-control,
+.venda-caixa-filtros .form-select {
+  font-size: 0.875rem;
+}
+
+.venda-caixa-tabela {
+  font-size: 0.9rem;
+}
+
+.venda-caixa-tabela th,
+.venda-caixa-tabela td {
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+}
+
+.venda-caixa-tabela .js-quantidade {
+  width: 80px;
+}
+
+.venda-caixa-mapa {
+  height: 320px;
+  border-radius: 0;
+}
+
+@media (min-width: 992px) {
+  .venda-caixa-mapa-sticky {
+    position: sticky;
+    top: 90px;
+  }
+
+  .venda-caixa-tabela-wrapper {
+    max-height: 62vh;
+    overflow-y: auto;
+  }
+}
+
+/* Modal de Pesquisa de Produtos - Responsivo */
+#modalPesquisaProduto .modal-dialog {
+  width: 95% !important;
+  max-width: 95% !important;
+  margin: 1.75rem auto;
+}
+
+/* Em ecrãs muito grandes (Desktop XL), limitamos a largura máxima para não esticar demasiado */
+@media (min-width: 1400px) {
+  #modalPesquisaProduto .modal-dialog {
+    max-width: 1200px !important;
+  }
+}
+
+#modalPesquisaProduto .modal-body {
+  padding: 1.5rem;
+}
+
+

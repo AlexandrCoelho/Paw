@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <%- include('../partials/head') %>
+</head>
+
+<body class="bg-light">
+
+    <main class="container py-5 text-center">
+        <div class="card p-5 border-0 shadow-sm mx-auto" style="max-width: 500px;">
+            <h1 class="h4 fw-bold">Aguarda Aprovação</h1>
+            <p class="text-muted">
+                O seu supermercado está atualmente como <strong>
+                    <%= estado %>
+                </strong>.
+            </p>
+            <hr>
+            <p class="small">
+                Um administrador irá rever os seus dados brevemente. Por favor, aguarde o contacto ou tente novamente
+                mais tarde.
+            </p>
+            <a href="/auth/logout" class="btn btn-primary fw-bold mt-3">Voltar ao Início</a>
+        </div>
+    </main>
+
+</body>
+
+</html>

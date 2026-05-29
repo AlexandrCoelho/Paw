@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <%- include('../partials/head') %>
+</head>
+
+<body class="bg-light">
+
+    <%- include('../partials/navbar') %>
+
+        <main class="container py-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h4 fw-bold m-0">Gestão de Produtos</h1>
+                <a href="/supermercado/produtos/novo" class="btn btn-primary fw-bold">
+                    + Novo Produto
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-3 p-3">
+                <div class="row g-2">
+                    <div class="col-md-8">
+                        <input id="campo-pesquisa" data-pesquisa="input" type="text" class="form-control"
+                            placeholder="Pesquisar por nome...">
+                    </div>
+                    <div class="col-md-4">
+                        <select id="filtro-categoria" data-pesquisa="categoria" class="form-select">
+                            <option value="">Todas as categorias</option>
+                            <% categorias.forEach(function(cat) { %>
+                                <option value="<%= cat._id %>">
+                                    <%= cat.nome %>
+                                </option>
+                                <% }) %>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Produto</th>
+                                <th>Categoria</th>
+                                <th>Preço</th>
+                                <th>Stock</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="corpo-tabela-produtos" data-pesquisa="tabela">
+                            <% if (locals.produtos && produtos.length> 0) { %>
+                                <% produtos.forEach(function(p) { %>
+                                    <tr>
+                                        <td class="fw-bold">
+                                            <%= p.nome %>
+                                        </td>
+                                        <td>
+                                            <span class="badge border text-dark fw-normal">
+                                                <%= p.categoriaId ? p.categoriaId.nome : '—' %>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <%= Number(p.preco || 0).toFixed(2) %>€
+                                        </td>
+                                        <td>
+                                            <%= p.stockDisponivel %>
+                                        </td>
+                                        <td class="text-end">
+                                            <div class="d-flex justify-content-end gap-2">
+                                                <a href="/supermercado/produtos/<%= p._id %>"
+                                                    class="btn btn-sm btn-light border">Detalhes</a>
+                                                <a href="/supermercado/produtos/editar/<%= p._id %>"
+                                                    class="btn btn-sm btn-light border">Editar</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <% }); %>
+                                        <% } else { %>
+                                            <tr>
+                                                <td colspan="5" class="text-center py-4 text-muted">Nenhum produto
+                                                    registado.</td>
+                                            </tr>
+                                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <%- include('../partials/paginacao') %>
+        </main>
+
+        <script src="/javascript/supermercado/supermercadoAcoes.js"></script>
+        <script src="/javascript/supermercado/pesquisaProdutos.js"></script>
+        <script>
+            inicializarPesquisaProdutos();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('success')) {
+                alert('Ação concluída');
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        </script>
+</body>
+
+</html>

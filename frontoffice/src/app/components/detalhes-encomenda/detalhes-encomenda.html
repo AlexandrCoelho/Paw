@@ -1,0 +1,150 @@
+<div class="container my-5">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="mb-0">Detalhes da Encomenda</h2>
+            <p class="text-muted small mb-0" *ngIf="order">Pedido #{{ order.id.substring(18).toUpperCase() }}</p>
+        </div>
+    </div>
+
+    <!-- Conteúdo da Encomenda -->
+    <div *ngIf="!loading && order" class="card shadow-sm position-relative">
+        <div class="position-absolute top-0 end-0 m-3 z-1 d-flex gap-2">
+            <!-- Só mostra o botão da fatura se NÃO estiver pendente -->
+            @if (order.estado !== 'pendente') {
+            <button class="btn btn-outline-primary btn-sm d-flex align-items-center fw-bold" (click)="gerarFatura()"
+                title="Descarregar Fatura">
+                <i class="bi bi-file-earmark-pdf me-1"></i>
+                <span class="d-none d-sm-inline small">FATURA</span>
+            </button>
+            }
+
+        </div>
+
+        <div class="card-header bg-white py-3">
+            <div class="d-flex justify-content-between align-items-center me-5">
+                <div>
+                    <span class="small fw-bold text-uppercase text-muted">{{ order.estadoLabel }}</span>
+                    <small class="text-muted ms-3">Realizada em {{ order.criadoEm | date:'dd/MM/yyyy HH:mm' }}</small>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-4">
+                <!-- Coluna da Logística e Entrega -->
+                <div class="col-md-6 border-end-md">
+                    <h6 class="text-uppercase fw-bold extra-small text-muted mb-3">
+                        <i class="bi bi-truck me-2 text-dark"></i>Logística e Entrega
+                    </h6>
+
+                    <div class="mb-4">
+                        <label class="extra-small text-uppercase fw-bold text-muted d-block mb-1">Morada de
+                            Entrega</label>
+                        <div class="small p-2 bg-white border rounded">
+                            <i class="bi bi-geo-alt me-2"></i>
+                            {{ order.moradaEntrega || 'Levantamento em Loja (Supermercado)' }}
+                        </div>
+                    </div>
+
+                    <!-- Código de Levantamento -->
+                    <div *ngIf="order.metodoEntrega === 'levantamento_loja' && order.estado !== 'entregue' && order.estado !== 'cancelada'" class="mb-4 p-3 bg-light border border-primary border-dashed rounded text-center">
+                        <label class="extra-small text-uppercase fw-bold text-primary d-block mb-2">Código de Levantamento</label>
+                        <div class="h3 fw-bold font-monospace mb-1 tracking-widest text-dark">{{ order.codigoLevantamento }}</div>
+                        <p class="extra-small text-muted mb-0">Apresente este código no supermercado para levantar a sua encomenda.</p>
+                    </div>
+
+                    <div>
+                        <label class="extra-small text-uppercase fw-bold text-muted">Responsável pela
+                            Entrega</label>
+                        <div *ngIf="order.estafeta?.nome; else semEstafeta"
+                            class="d-flex align-items-center p-2 bg-white border rounded">
+                            <div>
+                                <span class="extra-small text-muted d-block mb-1">Entregue por:</span>
+                                <span class="small fw-bold d-block">{{ order.estafeta?.nome }}</span>
+                                <a [href]="'tel:' + order.estafeta?.telefone"
+                                    class="extra-small text-primary text-decoration-none">
+                                    <i class="bi bi-telephone-fill me-1"></i>{{ order.estafeta?.telefone }}
+                                </a>
+                            </div>
+                        </div>
+                        <ng-template #semEstafeta>
+                            <div class="p-3 bg-white border rounded text-center">
+                                <div class="extra-small text-muted">
+                                    <i class="bi me-2" [ngClass]="order.metodoEntrega === 'levantamento_loja' ? 'bi-shop' : 'bi-info-circle'"></i>
+                                    {{ order.mensagemEstado }}
+                                </div>
+                            </div>
+                        </ng-template>
+                    </div>
+                </div>
+
+                <!-- Coluna do Resumo e Itens -->
+                <div class="col-md-6 ps-md-4">
+                    <h6 class="text-uppercase fw-bold extra-small text-muted mb-3">
+                        <i class="bi bi-box-seam me-2 text-dark"></i>Itens da Encomenda
+                    </h6>
+
+                    <app-order-items-list class="d-block mb-3" [items]="orderListItems" [compact]="true" maxHeight="300px"></app-order-items-list>
+
+                    <!-- Resumo Financeiro -->
+                    <div class="p-3 bg-light text-dark">
+                        <!-- Sub-total dos itens -->
+                        <div class="d-flex justify-content-between mb-1 extra-small opacity-75">
+                            <span>Sub-total (Produtos)</span>
+                            <span>{{ subtotal | currency:'EUR' }}</span>
+                        </div>
+
+                        <!-- Taxa de Entrega (se existir) -->
+                        <div *ngIf="taxaEntrega > 0" class="d-flex justify-content-between mb-1 extra-small opacity-75">
+                            <span>Taxa de Entrega</span>
+                            <span>{{ taxaEntrega | currency:'EUR' }}</span>
+                        </div>
+
+                        <!-- Desconto (se existir) -->
+                        <div *ngIf="valorDesconto > 0"
+                            class="d-flex justify-content-between mb-1 extra-small text-success fw-bold">
+                            <span>Desconto Aplicado</span>
+                            <span>-{{ valorDesconto | currency:'EUR' }}</span>
+                        </div>
+
+                        <!-- Taxa de Serviço Grátis se for levantamento -->
+                        <div *ngIf="order.metodoEntrega === 'levantamento_loja'"
+                            class="d-flex justify-content-between mb-1 extra-small opacity-75">
+                            <span>Taxa de Levantamento</span>
+                            <span>Grátis</span>
+                        </div>
+
+                        <hr class="my-2 opacity-25">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small fw-bold text-uppercase">Total Pago</span>
+                            <span class="h5 mb-0 fw-bold">{{ order.valorTotal | currency:'EUR' }}</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Secção de Avaliação (só quando entregue) -->
+            @if (order.podeAvaliar()) {
+            <div class="mt-4 pt-3 border-top">
+                <h6 class="text-uppercase fw-bold extra-small text-muted mb-3">
+                    <i class="bi bi-star me-2 text-dark"></i>Avaliação do Serviço
+                </h6>
+                @if (!jaAvaliou && !avaliouAgora) {
+                <app-avaliacao-modal
+                    [order]="order"
+                    [inline]="true"
+                    (submetido)="onAvaliouSubmetido()">
+                </app-avaliacao-modal>
+                } @else {
+                <div class="text-center py-3 text-muted small border rounded bg-light">
+                    <i class="bi bi-check-circle-fill text-success me-2 fs-5"></i>
+                    Obrigado pela sua avaliação!
+                </div>
+                }
+            </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,26 @@
+.min-width-0 {
+  min-width: 0;
+}
+
+.extra-small {
+  font-size: 0.75rem;
+}
+
+.list-group-item {
+  transition: background-color 0.15s ease;
+}
+
+.list-group-item:hover {
+  background-color: #f8f9fa;
+}
+
+.btn-sm.rounded-circle {
+  padding: 0;
+  line-height: 1;
+}
+
+.stripe-card-element {
+  min-height: 42px;
+}
+
+/* (Removido bloco de estilo do modal Multibanco - uso da UI do Stripe) */

@@ -1,0 +1,189 @@
+<div class="container my-5">
+  <h2 class="mb-1">O Meu Carrinho</h2>
+  <p class="text-muted small mb-4" *ngIf="cartService.items().length > 0">
+    <i class="bi bi-shop me-1"></i>{{ cartService.activeSupermarketNome() }} &middot; {{ cartService.totalItems() }} {{ cartService.totalItems() === 1 ? 'item' : 'itens' }}
+  </p>
+
+  <!-- Carrinho Vazio -->
+  <div *ngIf="cartService.items().length === 0" class="text-center py-5 my-5">
+    <i class="bi bi-cart3 display-1 text-muted opacity-25"></i>
+    <p class="text-muted mt-3 mb-4">O seu carrinho está vazio.</p>
+    <a routerLink="/" class="btn btn-dark px-4">Explorar Produtos</a>
+  </div>
+
+  <!-- Carrinho com Itens -->
+  <div *ngIf="cartService.items().length > 0" class="row g-4">
+
+    <!-- Coluna Esquerda: Lista de Produtos -->
+    <div class="col-lg-8">
+      <app-order-items-list
+        [items]="cartListItems"
+        [editable]="true"
+        (quantityChange)="atualizarQuantidadeItem($event)"
+        (remove)="removerItem($event)">
+      </app-order-items-list>
+
+      <button (click)="limparCarrinho()" class="btn btn-link text-danger text-decoration-none small mt-3 p-0">
+        <i class="bi bi-trash3 me-1"></i>Esvaziar carrinho
+      </button>
+    </div>
+
+    <!-- Coluna Direita: Resumo -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm sticky-top" style="top: 1.5rem;">
+        <div class="card-body p-4">
+          <h6 class="fw-bold text-uppercase text-muted small mb-4">Resumo da Compra</h6>
+
+          <!-- Entrega -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Entrega</label>
+            <select class="form-select form-select-sm" [(ngModel)]="metodoEntrega" (ngModelChange)="atualizarCustoEntrega()">
+              <option *ngFor="let m of metodosCusto" [ngValue]="m">
+                {{ getMetodoLabel(m.tipo) }} ({{ getLabelCusto(m.tipo) }})
+              </option>
+            </select>
+          </div>
+
+          <div *ngIf="isEntregaDomicilio" class="mb-3">
+            <label class="form-label small fw-semibold">Morada de entrega</label>
+            <textarea class="form-control form-control-sm mb-2" rows="2" [(ngModel)]="moradaEntrega" placeholder="Rua, nº, código postal, cidade..."></textarea>
+            
+            <button type="button" class="btn btn-outline-primary btn-sm w-100 mb-2" (click)="toggleMapa()">
+              <i class="bi bi-map me-1"></i>
+              {{ coordenadas ? 'Alterar Localização' : 'Selecionar no Mapa' }}
+            </button>
+
+            <div *ngIf="escolherNoMapa" class="border rounded mb-2 overflow-hidden" style="height: 300px;">
+              <app-supermarket-map 
+                [modoSelecao]="true"
+                [centroRaio]="supermarketCenter"
+                [raioMaximoKm]="supermercado?.raioEntregaKm || 2"
+                [coordenadasIniciais]="coordenadas"
+                (localizacaoSelecionada)="onLocalizacaoSelecionada($event)"
+                (erroSelecao)="onErroSelecao($event)">
+              </app-supermarket-map>
+            </div>
+            
+            <div *ngIf="coordenadas" class="extra-small text-success fw-bold">
+              <i class="bi bi-check-circle-fill me-1"></i>Localização selecionada
+            </div>
+          </div>
+
+          <!-- Pagamento -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Pagamento</label>
+            <select class="form-select form-select-sm" [(ngModel)]="metodoPagamento" (ngModelChange)="onMetodoPagamentoChange()">
+              <option value="cartao">Cartão de Crédito (Simulação)</option>
+              <option value="multibanco">Multibanco</option>
+              <option value="defaultpagamento">Pagar em Loja</option>
+            </select>
+            <div *ngIf="metodoPagamento === 'multibanco'" class="mt-2 p-2 bg-light rounded border">
+              <div class="d-flex align-items-center gap-2 extra-small text-muted">
+                <i class="bi bi-info-circle"></i>
+                <span>Será gerada uma referência Multibanco para pagamento num ATM ou homebanking. A encomenda será confirmada automaticamente após o pagamento.</span>
+              </div>
+            </div>
+            <div *ngIf="metodoPagamento === 'cartao'" class="mt-2 p-2 bg-light rounded border">
+              <div class="d-flex align-items-center gap-2 extra-small text-muted mb-2">
+                <i class="bi bi-credit-card"></i>
+                <span>Use o cartão de teste Stripe: 4242 4242 4242 4242, validade futura, CVC 123.</span>
+              </div>
+              <div #cardElementContainer class="stripe-card-element bg-white border rounded px-3 py-2"></div>
+              <div *ngIf="cardError" class="extra-small text-danger mt-1">{{ cardError }}</div>
+            </div>
+          </div>
+
+          <!-- Cupões -->
+          <div class="mb-4" *ngIf="isLoggedIn">
+            <label class="form-label small fw-semibold">Cupão de desconto</label>
+
+            <div *ngIf="cupoesCliente.length === 0 && cupoesSupermercado.length === 0" class="text-muted extra-small">
+              Sem cupões disponíveis.
+            </div>
+
+            <div *ngIf="cupoesCliente.length > 0" class="mb-2">
+              <div class="extra-small text-muted text-uppercase fw-bold mb-1">Os meus cupões</div>
+              <div class="d-flex flex-column gap-1">
+                <div *ngFor="let c of cupoesCliente"
+                     class="d-flex justify-content-between align-items-center border rounded px-3 py-2 small"
+                     [class.border-dark]="cartService.cupao()?.codigo === c.codigo"
+                     [class.bg-light]="cartService.cupao()?.codigo === c.codigo"
+                     style="cursor: pointer"
+                     (click)="selecionarCupao(c)">
+                  <span class="fw-bold font-monospace">{{ c.codigo }}</span>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="fw-bold">{{ getCupaoLabel(c) }}</span>
+                    <i *ngIf="cartService.cupao()?.codigo === c.codigo" class="bi bi-check2-circle text-success"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="cupoesSupermercado.length > 0">
+              <div class="extra-small text-muted text-uppercase fw-bold mb-1">Cupões do Supermercado</div>
+              <div class="d-flex flex-column gap-1">
+                <div *ngFor="let c of cupoesSupermercado"
+                     class="d-flex justify-content-between align-items-center border rounded px-3 py-2 small"
+                     [class.border-dark]="cartService.cupao()?.codigo === c.codigo"
+                     [class.bg-light]="cartService.cupao()?.codigo === c.codigo"
+                     style="cursor: pointer"
+                     (click)="selecionarCupao(c)">
+                  <span class="fw-bold font-monospace">{{ c.codigo }}</span>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="fw-bold">{{ getCupaoLabel(c) }}</span>
+                    <i *ngIf="cartService.cupao()?.codigo === c.codigo" class="bi bi-check2-circle text-success"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="cartService.cupao()" class="mt-2">
+              <button class="btn btn-link text-danger text-decoration-none small p-0" (click)="cartService.removeCoupon()">
+                Remover cupão
+              </button>
+            </div>
+          </div>
+
+          <hr>
+
+          <!-- Totais -->
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-muted">Subtotal ({{ cartService.totalItems() }} itens)</span>
+            <span>{{ cartService.subtotalPrice() | currency:'EUR' }}</span>
+          </div>
+
+          <div *ngIf="cartService.cupao()" class="d-flex justify-content-between small mb-2 text-success">
+            <span>Desconto ({{ cartService.cupao()?.codigo }})</span>
+            <span>-{{ cartService.discountValue() | currency:'EUR' }}</span>
+          </div>
+
+          <div *ngIf="cartService.custoEntrega() > 0" class="d-flex justify-content-between small mb-2">
+            <span class="text-muted">Taxa de {{ getMetodoLabel(metodoEntrega?.tipo) }}</span>
+            <span>{{ cartService.custoEntrega() | currency:'EUR' }}</span>
+          </div>
+
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-muted">Total de IVA (incluído)</span>
+            <span>{{ cartService.totalIVA() | currency:'EUR' }}</span>
+          </div>
+
+          <div class="d-flex justify-content-between fw-bold fs-5 mt-3 pt-3 border-top">
+            <span>Total</span>
+            <span class="text-dark">{{ cartService.totalPrice() | currency:'EUR' }}</span>
+          </div>
+
+          <button (click)="finalizarEncomenda()" 
+                  class="btn btn-dark w-100 py-2 fw-bold mt-4"
+                  [disabled]="processando">
+              <i class="bi bi-lock-fill me-1"></i>Confirmar Compra
+          </button>
+
+          <p *ngIf="!isLoggedIn" class="text-center text-muted extra-small mt-2 mb-0">
+            <a routerLink="/login" class="text-dark text-decoration-none">Inicie sessão</a> para finalizar.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
